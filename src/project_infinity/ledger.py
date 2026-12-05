@@ -157,7 +157,7 @@ def watchdog(db, run, now, idle_seconds, job_deadline=None):
         return "stop-replan"
     if count == 2:
         return "change-strategy"
-    if now >= max(last_progress + idle_seconds, job_deadline or 0):
+    if now >= last_progress + idle_seconds or (job_deadline is not None and now >= job_deadline):
         return "review-stall"
     return "continue"
 

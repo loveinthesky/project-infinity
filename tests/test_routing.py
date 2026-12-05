@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from project_infinity.ledger import ledger, meter, route
+from project_infinity.ledger import ledger, meter, route, start, watchdog
 from project_infinity.handoff import packet
 
 class RoutingTests(unittest.TestCase):
@@ -56,3 +56,12 @@ class RoutingTests(unittest.TestCase):
             packet('reviewer', 'x'*1001, [], [])
         with self.assertRaises(ValueError):
             packet('reviewer', 'test', ['x'*1000]*20, [])
+        with self.assertRaises(ValueError):
+            packet('reviewer', 'test', iter(['pass']), [])
+
+    def test_deadline_expires_before_idle(self):
+        with ledger(self.path) as db:
+            start(db, 'run', 'task', 'local', 'sandbox', 'software', 'low', 'local', 0)
+            self.assertEqual(watchdog(db, 'run', 20, 100, 10), 'review-stall')
+            self.assertEqual(watchdog(db, 'run', 5, 100, 10), 'continue')
+            self.assertEqual(watchdog(db, 'run', 100, 100, 200), 'review-stall')
