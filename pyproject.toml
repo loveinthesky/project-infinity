@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "project-infinity-local"
+version = "0.1.0"
+description = "Local-first agent journals and conservative routing primitives"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+[project.scripts]
+project-infinity = "project_infinity.__main__:main"
+[tool.setuptools.packages.find]
+where = ["src"]
